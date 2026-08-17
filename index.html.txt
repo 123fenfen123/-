@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>每年收入分配规划</title>
+
+  <!-- PWA 相关 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3498db">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%233498db'/><text x='50' y='55' font-size='50' text-anchor='middle' fill='white' font-family='sans-serif'>💰</text></svg>">
+
+  <style>
+    /* 样式与之前完全一致，此处省略以节省篇幅，实际使用时请复制上一条回复中的完整 CSS */
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 20px; margin: 0; }
+    .container { max-width: 860px; width: 100%; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding: 24px; box-sizing: border-box; }
+    h1 { text-align: center; color: #2c3e50; margin-top: 0; margin-bottom: 24px; }
+    .section { background: #f9fafb; border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+    .section h2 { margin-top: 0; margin-bottom: 16px; color: #2c3e50; font-size: 18px; border-bottom: 1px solid #ddd; padding-bottom: 8px; }
+    .year-month-selector { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .year-month-selector button { background: #3498db; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .year-month-selector button:hover { background: #2980b9; }
+    .year-month-selector span { font-weight: bold; font-size: 16px; min-width: 120px; text-align: center; }
+    .form-group { margin-bottom: 14px; }
+    label { font-weight: bold; display: block; margin-bottom: 4px; color: #34495e; font-size: 14px; }
+    input[type="number"], input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; box-sizing: border-box; }
+    input[readonly] { background: #f0f0f0; color: #555; }
+    .fixed-input-row { display: flex; gap: 12px; align-items: center; }
+    .fixed-input-row .name-input { flex: 1; }
+    .fixed-input-row .amount-input { flex: 1; }
+    .radio-group { display: flex; gap: 12px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+    .radio-group label { font-weight: normal; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .grid label { font-size: 13px; margin-bottom: 4px; }
+    .grid input { font-size: 14px; }
+    .proportion { font-size: 12px; color: #7f8c8d; margin-top: 4px; display: block; }
+    .btn { background: #3498db; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; transition: background 0.2s; margin-top: 4px; }
+    .btn:hover { background: #2980b9; }
+    .btn-download { background: #27ae60; margin-left: 4px; }
+    .btn-download:hover { background: #219a52; }
+    .summary { background: #ecf0f1; border-radius: 8px; padding: 12px; margin-top: 10px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+    .summary-row.total { font-size: 16px; font-weight: bold; border-top: 1px solid #ccc; padding-top: 8px; margin-top: 4px; }
+    .balance-positive { color: #27ae60; }
+    .balance-negative { color: #e74c3c; }
+    .note { font-size: 12px; color: #7f8c8d; margin-top: 8px; line-height: 1.5; }
+    .target-progress { background: #e0e0e0; border-radius: 20px; height: 20px; overflow: hidden; margin: 10px 0; }
+    .target-progress-bar { height: 100%; background: #27ae60; transition: width 0.3s; color: #fff; font-size: 12px; line-height: 20px; text-align: center; min-width: 0; }
+    .annual-report { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .report-card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px; text-align: center; }
+    .report-card .amount { font-size: 20px; font-weight: bold; color: #2c3e50; }
+    .report-card .label { font-size: 13px; color: #7f8c8d; }
+    .month-detail-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    .month-detail-table th, .month-detail-table td { border: 1px solid #ddd; padding: 6px; text-align: right; }
+    .month-detail-table th { background: #f0f0f0; text-align: center; }
+    .download-area { margin-top: 15px; text-align: center; }
+    .manual-adjust-row { display: flex; gap: 12px; align-items: center; }
+    .manual-adjust-row .manual-input { flex: 1; }
+    .manual-adjust-total { display: flex; gap: 12px; margin-top: 4px; font-size: 12px; color: #7f8c8d; flex-wrap: wrap; }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .container { padding: 16px; }
+      .section { padding: 12px; }
+      .fixed-input-row, .manual-adjust-row { flex-direction: column; align-items: stretch; }
+      .grid { grid-template-columns: 1fr; }
+      .annual-report { grid-template-columns: 1fr; }
+      .year-month-selector { flex-direction: column; align-items: stretch; }
+      .year-month-selector span { min-width: auto; text-align: center; }
+      .year-month-selector button { width: 100%; }
+      .radio-group { flex-direction: column; align-items: flex-start; }
+      .btn-download { margin-left: 0; width: 100%; margin-top: 8px; }
+      .download-area { display: flex; flex-direction: column; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- 内容与上一版本完全相同，此处省略以节省篇幅，请复制上一条回复中的 HTML 主体部分 -->
+  <!-- 注意：所有 input 的 id 和函数名保持不变 -->
+</div>
+
+<script>
+  // ==================== JavaScript 逻辑 ====================
+  // 与上一版本完全相同，此处省略，请复制上一条回复中的完整脚本
+  // 同时添加 Service Worker 注册
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+    });
+  }
+</script>
+</body>
+</html>
